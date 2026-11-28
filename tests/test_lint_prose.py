@@ -164,6 +164,14 @@ def test_vague_contrast_flags_bare_inache_only():
     assert "rhetoric-vague-contrast" not in _ids("Иначе говоря, очаг не виден.\n")
     assert "rhetoric-vague-contrast" not in _ids("Говоря иначе, очаг не виден.\n")
     assert "rhetoric-vague-contrast" not in _ids("Так или иначе, результат одинаков.\n")
+    # канарейки границ построчного движка (по образцу kontrast): лукбехинды не пересекают
+    # перенос строки, «Иначе» после точки — та же конъюнкция без союза; упадут, если движок
+    # станет абзацно-локальным — тогда обнови note; альтернация по-иному/по-другому под
+    # тем же условием ловится
+    assert "rhetoric-vague-contrast" in _ids("А\nиначе сравнение будет некорректным.\n")
+    assert "rhetoric-vague-contrast" in _ids("Иначе результат смещён.\n")
+    assert "rhetoric-vague-contrast" in _ids("Шаг разметки в методической литературе определяют по-другому.\n")
+    assert "rhetoric-vague-contrast" in _ids("Шаг разметки в методической литературе определяют по-иному.\n")
 
 
 def test_empty_negation_flags_we_form_only():
