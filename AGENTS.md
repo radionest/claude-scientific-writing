@@ -18,6 +18,9 @@ Morphology-dependent tests skip themselves when the optional extra is absent: `.
 | which model strength serves a dimension | lanes: `lanes.json` (roles) + `tier` in `canon/review-dimensions.json`, project override `lanes` in `house.json`; harness knowledge stays in the adapters (`.zcode/scripts/`, `hermes/`) |
 | this document only (terms, abbreviations, wordlist) | project overlay `<git-root>/.claude/scientific-writing/dictionary.json` |
 | shared across a project's documents (terms, abbreviations, passport, norms) | project pack `<git-root>/.claude/scientific-writing/house.json` (`lib/house.py`; feeds `doc-term-*`/`doc-abbrev-*` and the review plan) |
+| a decision on the document text (what is in or out, and why) | `<doc>.decisions.md` — the register beside the spec, never the spec itself |
+| pipeline mechanics of a computed document (guards, tripwires, chunk contracts) | `<doc>.pipeline.md` — never a writer input |
+| what counts as trivial in this project's documents | `house.json` → `norms` (overrides `norms:relevance-policy`) or the spec's «Принципы работы» |
 | judgment (когда тире законно, «;», ритм) | the prose skills — **not** the linter |
 
 ## Gotchas
