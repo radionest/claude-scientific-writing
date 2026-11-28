@@ -162,6 +162,7 @@ def test_vague_contrast_flags_bare_inache_only():
     assert "rhetoric-vague-contrast" in _ids("Шаг разметки в методической литературе определяют иначе.\n")
     assert "rhetoric-vague-contrast" not in _ids("А иначе сравнение будет некорректным.\n")
     assert "rhetoric-vague-contrast" not in _ids("Иначе говоря, очаг не виден.\n")
+    assert "rhetoric-vague-contrast" not in _ids("Говоря иначе, очаг не виден.\n")
     assert "rhetoric-vague-contrast" not in _ids("Так или иначе, результат одинаков.\n")
 
 
