@@ -23,7 +23,10 @@ repeats are caught before a PR, not in a later cleanup commit.
      (`<git-root>/.claude/scientific-writing/house.json`), hand them to the writer as the
      owner-approved sound reference.
    - **REQUIRED SUB-SKILL:** For substantive sections (Введение/Методы/Результаты/Реферат/Заключение),
-     lay out the section moves (`canon/section-moves.md`) and the paragraph contract first —
+     lay out the section moves (`canon/section-moves.md`) and the paragraph contract first;
+     before drafting a Results or Discussion paragraph — a one-line plan (reader question →
+     finding in words → numbers), and for Methods/Results the news test
+     (`scientific-writing:reader-first-academic-prose/references/relevance.md`) —
      scientific-writing:reader-first-academic-prose; cold read of the final candidate after edits.
    - **REQUIRED SUB-SKILL:** For the «Обсуждение» section, use scientific-writing:writing-discussion
      (moves × topics, the findings → comparison → meaning cycle, anti-patterns).
@@ -46,3 +49,4 @@ repeats are caught before a PR, not in a later cleanup commit.
 - Drafting prose with no spec → run `/scientific-writing:init-doc-spec` first.
 - "I'll clean up the calques later" → that is the churn this skill exists to kill. Fix in the fix stage.
 - Applying an editor's docx review verbatim → still counts as editing; run the review/fix pass.
+- A fix by a single comment without reading the paragraph after it → the isolated read of three sentences is mandatory.

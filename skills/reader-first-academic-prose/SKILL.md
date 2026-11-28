@@ -1,6 +1,6 @@
 ---
 name: reader-first-academic-prose
-description: Use when writing, restructuring, or reviewing the argument layer of a Russian scientific-medical .qmd — laying out section moves before drafting (Введение/Методы/Результаты/Реферат/Заключение), the paragraph contract (function → claim → evidence → bridge), adjacent-sentence links, caveat classification before removal, or a cold read of the final candidate. Paragraph and section-argument level; phrase level is writing-russian-academic-prose's job, the «Обсуждение» section is writing-discussion's.
+description: Use when writing, restructuring, or reviewing the argument layer of a Russian scientific-medical .qmd — laying out section moves before drafting (Введение/Методы/Результаты/Реферат/Заключение), the paragraph contract (function → claim → evidence → bridge), adjacent-sentence links, caveat classification before removal, the news test before a Methods/Results sentence (what not to write), the bare-claim test, an isolated read of sentences torn from their paragraph, or a cold read of the final candidate. Paragraph and section-argument level; phrase level is writing-russian-academic-prose's job, the «Обсуждение» section is writing-discussion's.
 ---
 
 # Reader-first academic prose (абзац и ход секции)
@@ -63,17 +63,36 @@ bridge отсутствует. Детали, тесты и примеры — `r
 Удаляется только последнее; удаляя оговорку, не усиливай утверждение. Классификация и примеры —
 `references/claims-and-caveats.md`.
 
+## Релевантность: что не описывать
+
+Для «Методов» и «Результатов» статьи каждое предложение проходит тест новизны: не-событие,
+защита конвейера, учебная истина, деталь без влияния, пересказ таблицы, ярлык плана анализа,
+пустое отрицание — не пишутся. Таблица классов, «что остаётся» и анти-перекомпенсация —
+`references/relevance.md`; норма — `norms:relevance-policy`.
+
+## Не голое утверждение
+
+Узкий claim — не куцый: различие несёт обе стороны и причину, отступление от привычного
+маршрута — названный маршрут, находка — слова до оценок. Таблица по типам —
+`references/claims-and-caveats.md`.
+
 ## Холодное чтение (cold read)
 
 Чтение точного финального кандидата без истории drafting: объект, измерение, сравнение и
 допустимый вывод восстанавливаются из самого текста. Запуск для содержательных секций и deep-правок,
-не для пунктуационных. Процедура — `references/cold-read.md`.
+не для пунктуационных. Процедура — `references/cold-read.md`. Изолированное чтение предложений
+«Результатов» и после точечной правки — три предложения: изменённое и два соседних
+(`references/cold-read.md`).
 
 ## Порядок диагностики
 
+0. Для «Методов» и «Результатов» статьи — тест новизны по каждому предложению
+   (`references/relevance.md`).
 1. Функции секций (`canon/section-moves.md`): выполняет ли секция свою работу.
 2. Reverse outline секции: первые предложения складываются в выжимку?
 3. Абзацный контракт: функция, claim, опора, мост — по каждому абзацу.
 4. Смежные предложения: что добавляет второе, чем связывается.
-5. Оговорки: классификация, удаление только повторной самозащиты.
-6. Холодное чтение финального кандидата (после всех правок).
+5. Не голое утверждение: обе стороны, механизм, находка до оценок.
+6. Изолированное чтение предложений.
+7. Оговорки: классификация, удаление только повторной самозащиты.
+8. Холодное чтение финального кандидата (после всех правок).
