@@ -335,6 +335,20 @@ retune of a seeding rule's severity, is not silently overridden. The `--unseeded
 degraded too, but there `ortho-spelling` is silent while `doc-abbrev-variants` still counts — the
 stderr degraded note is the cue that the report proves less, not nothing.
 
+## Relevance, depth and sentence self-sufficiency (added 2026-11-28)
+
+Three prose failures the lexical layer cannot see, each with a home in the canon. **Relevance**:
+a Methods/Results sentence is news about this study — `norms:relevance-policy`
+(`canon/norms.json`), stated in `canon/profiles/article.md` and worked out in
+`skills/reader-first-academic-prose/references/relevance.md`; reviewed by `genre`. **Depth**:
+no bare claim — both sides of a comparison, the named habitual route, the finding in words before
+its estimates (`references/claims-and-caveats.md`); reviewed by `argument`. **Sentence
+self-sufficiency**: a Results sentence is read torn from its paragraph (`references/cold-read.md`,
+isolated read); reviewed by `structure`, and by `fidelity` for edited sentences. The writer runs
+all three before delivery (`agents/scientific-writer.md`); a scoped edit is followed by the
+paragraph check (`skills/text-edit/SKILL.md`). The `review_plan` thresholds are unchanged: the
+paragraph check is the editing agent's duty, not another dispatch.
+
 ## Stages
 
 ### spec — `skills/init-doc-spec/SKILL.md`
@@ -360,16 +374,18 @@ make canon-clean → `<!-- TODO ред: … -->`. Supersedes the generic `quarto
    - **phrase-calques** — applies `writing-russian-academic-prose` to changed prose.
    - **repeats-termdrift** — applies `say-it-once-academic-prose` (cross-section, whole-doc context).
    - **structure-genre** — checks doc vs genre profile template + spec outline (missing/extra/misordered
-     sections; slide-size for educational).
+     sections; slide-size for educational), plus paragraph cohesion (a paragraph after a
+     table/figure/chunk opens with a named object; no table notation as a grammatical subject).
    - **discussion** — applies `writing-discussion` to the «Обсуждение» section (section-level
      argumentation: five moves, the findings → comparison → meaning cycle, anti-patterns);
      dispatched only when the document has an «Обсуждение» section.
    - **genre** — genre-norm counters vs the profile's Discussion section (refusal-ending
-     ratio over literature paragraphs, opening quantification, restated disclaimers);
-     dispatched with `discussion`, only when the document has an «Обсуждение» section.
+     ratio over literature paragraphs, opening quantification, restated disclaimers),
+     plus the news test on Methods/Results; dispatched with `discussion`, only when the
+     document has an «Обсуждение» section.
    - **argument** — paragraph and section-move logic (`reader-first-academic-prose` +
-     `canon/section-moves.md`): paragraph contract, reverse outline, section functions;
-     substantive sections only (Введение/Методы/Результаты/Реферат/Заключение — the
+     `canon/section-moves.md`): paragraph contract, reverse outline, section functions,
+     plus bare claims; substantive sections only (Введение/Методы/Результаты/Реферат/Заключение — the
      «Обсуждение» stays with `discussion`), skipped for single-phrase or punctuation edits.
    - **render** — chunk-level judgment over the generating chunks plus the vertical render
      lint (`lib.render_lint`: caption numbering, ref targets, heading levels) — `/render-review`.
@@ -405,7 +421,8 @@ resolved per document by `lib/review_plan.py`:
   findings).
 - `when` ∈ `always` (calques, repeats, terminology, structure, render) ·
   `has_section:Обсуждение` (genre, discussion) · `substantive_edit` (argument) ·
-  `has_before_after` (fidelity) · `claims_registry_valid` (evidence).
+  `has_before_after` (fidelity — plus the isolated read of edited sentences) ·
+  `claims_registry_valid` (evidence).
 - Modes: `light` drops `argument`; `diff` (the default) takes the staged changed lines
   via `lint_prose.changed_lines` and includes `argument` only when at least two prose
   lines of a substantive section (Введение, Методы, Результаты, Реферат/Аннотация,
