@@ -156,6 +156,25 @@ def test_kontrast_contrastive_pair_and_wrap_notes():
     assert "vulgar-kontrastnyj-kontrol" not in _ids("последующий контрастный\nконтроль очага\n")
 
 
+def test_vague_contrast_flags_bare_inache_only():
+    # bare «иначе» без названной стороны; союзы «а/и/или иначе» выведены лукбехиндами,
+    # «иначе говоря» — лукаходом; сравнение с названной стороной — контекст решает
+    assert "rhetoric-vague-contrast" in _ids("Шаг разметки в методической литературе определяют иначе.\n")
+    assert "rhetoric-vague-contrast" not in _ids("А иначе сравнение будет некорректным.\n")
+    assert "rhetoric-vague-contrast" not in _ids("Иначе говоря, очаг не виден.\n")
+    assert "rhetoric-vague-contrast" not in _ids("Так или иначе, результат одинаков.\n")
+
+
+def test_empty_negation_flags_we_form_only():
+    # ловится только форма «мы» на -ли: страдательное («не выполнялась») — высказывание
+    # о данных, инфинитив («не выполнять») — план конвейера, не не-событие в отчёте
+    assert "rhetoric-empty-negation" in _ids("Связь размера очага с выявляемостью не моделировали.\n")
+    assert "rhetoric-empty-negation" in _ids("Расчёт мощности не проводили.\n")
+    assert "rhetoric-empty-negation" not in _ids("Связь размера очага с выявляемостью оценивали логистической регрессией.\n")
+    assert "rhetoric-empty-negation" not in _ids("МРТ не выполнялась по техническим причинам.\n")
+    assert "rhetoric-empty-negation" not in _ids("расчёт мощности не выполнять\n")
+
+
 def test_error_finding_sets_exit_1(tmp_path):
     from lib.lint_prose import main
     p = tmp_path / "x.qmd"
