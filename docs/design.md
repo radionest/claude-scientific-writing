@@ -261,6 +261,21 @@ Two members added 2026-11-28 reach into the argument layer: `rhetoric-vague-cont
 («иначе» without the named habitual route) and `rhetoric-empty-negation` (a statement
 about an analysis not done — the news test), both info.
 
+## Document spec layers (added 2026-11-28)
+
+The spec is split by consumer. `<doc>.spec.md` is the writer's brief — the current state: purpose,
+principles, per-section reader question, paragraph plan, number sources, «Не описывать», the
+journal block, the passport, document-only terms and the protected wordings. `<doc>.decisions.md`
+is the register of the owner's text decisions — one line each:
+`D-<n> · <active | superseded by D-<m>> · <section> · <decision> · <criterion> · <source>` —
+append-only, read by the review synthesis (a finding contradicting an `active` decision closes as
+`declined-by-owner-decision` with its id) and by `/text-edit`; never handed to the writer.
+`<doc>.pipeline.md` (computed documents) holds guards and chunk contracts — never a writer input.
+An edit replaces brief text in place; history goes to the register; a decision that is an
+instance of a class goes into the brief as one line. Consumers accept both sources: the register,
+else the spec's «Зафиксированные решения» section. Review rounds are classed first
+(`skills/writing-scientific-documents/references/review-round.md`): the class routes the fix.
+
 ## Project pack (`<git-root>/.claude/scientific-writing/house.json`, added 2026-11-25)
 
 Next to the overlay `dictionary.json` lives the pack — what every document of a repo
@@ -356,16 +371,18 @@ paragraph check is the editing agent's duty, not another dispatch.
 
 ### spec — `skills/init-doc-spec/SKILL.md`
 Interactive: pick genre → load `profiles/<genre>.md` → propose section outline → collect doc-specific terms
-(canonical term per concept, abbreviations, any doc-local forbidden phrasings) → write `<doc>.spec.md`
-(sections + term list) and a doc-scoped dictionary overlay (`layer: doc`). The doc's forbidden terms thereby
-feed the same linter. Existing good report → can reverse-engineer the outline/terms, then edit.
-The spec carries an «Редакционный паспорт» section for any genre (numbers, dates, ranges,
-units/%, list markers, headings, the link system, house-style samples). A step-0 book guard
-mirrors the orchestrator: when a book spec exists (`_quarto.yml` + `<book>/specs/*.md`), no
-per-chapter spec is created.
+(canonical term per concept, abbreviations, any doc-local forbidden phrasings) → write the three-file set —
+brief, decisions register, pipeline notes for computed documents — plus a doc-scoped dictionary overlay
+(`layer: doc`), which feeds the same linter. The brief is the current state (sections, the
+«Редакционный паспорт» for any genre, protected wordings); history and pipeline mechanics live in
+the sibling files — see «Document spec layers» above. Existing good report → can reverse-engineer
+the outline/terms, then edit. A step-0 book guard mirrors the orchestrator: when a book spec exists
+(`_quarto.yml` + `<book>/specs/*.md`), no per-chapter spec is created.
 
 ### write — `agents/scientific-writer.md`
-Inputs: target `.qmd` + its `<doc>.spec.md` + selected genre profile + canon. Drafts/edits prose conforming
+Inputs: target `.qmd` + its `<doc>.spec.md` + selected genre profile + canon. The writer receives
+parts of the spec, not the file — the working principles, terms, abbreviations, protected wordings
+and the task's section with its neighbours — and never the decisions register. Drafts/edits prose conforming
 to the spec's sections and the genre's style; every quantitative claim cited (carried from the current
 writer); **self-checks against the dictionary — never introduces a banned calque**; verifies the seeding
 contract before finishing (`--unseeded` → `{}` on the `seed: "allow"` rules, issue #25); external content it can't

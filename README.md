@@ -28,3 +28,12 @@ per-project dictionary merges on top of both:
 - Flags: `--no-local` ignores it; `--local-dictionary <path>` forces a non-standard location; `--no-morph` ignores the optional morphology extra (`pip install -e '.[morph]'`), matching how the commit hook runs.
 
 `/init-doc-spec` seeds this file from a document's machine-checkable local bans.
+
+## Document spec
+
+A document starts from three files beside the `.qmd`, split by who reads them. `<doc>.spec.md` is
+the writer's brief — the current state only, no dates, issue numbers or pipeline mechanics.
+`<doc>.decisions.md` is the register of the owner's text decisions that review findings are closed
+against. `<doc>.pipeline.md` (computed documents only) holds guards and chunk contracts. An edit
+replaces brief text in place; history goes to the register as one line. `/init-doc-spec` creates
+the set.
