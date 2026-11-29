@@ -33,7 +33,7 @@ allowed-tools: Bash, Read, Write, AskUserQuestion
    # Spec: <doc>
 
    genre: report|article|educational
-   Решения: <doc>.decisions.md · Конвейер: <doc>.pipeline.md (для вычисляемых документов)
+   Решения: <doc>.decisions.md · Конвейер: <doc>.pipeline.md (для вычисляемых документов) <!-- lint-ok: spec-pipeline -->
 
    ## Принципы работы
    - <читатель: что знает, что для него новость>
