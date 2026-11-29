@@ -61,7 +61,7 @@ description: Use for Russian scientific prose and plugin releases.
      моделей по полосам не активно. Фактическое назначение показывает
      `PYTHONPATH=$ROOT $ROOT/.venv/bin/python $ROOT/hermes/lanes_check.py` (таблица
      «роль — объявленная полоса — фактическая модель», только чтение);
-     каждому измерению передай также путь к файлу, `<doc>.spec.md`, реестр решений `<doc>.decisions.md`, жанровый профиль и находки линтера;
+     каждому измерению передай также путь к файлу, `<doc>.spec.md`, реестр решений `<doc>.decisions.md` (если его нет — раздел «Зафиксированные решения» спеки), жанровый профиль и находки линтера;
      для короткого документа — примени прозо-скиллы (`writing-russian-academic-prose`, `say-it-once-academic-prose`; при наличии «Обсуждения» — также `writing-discussion`; содержательные секции — `reader-first-academic-prose`) последовательно сам; прозо-скиллы не видят табличные чанки — при наличии рендера прогони `lib.render_lint` (python3 -m, с `--qmd`);
    - синтез: дедуп по (файл, строка, проблема), ранжир blocker → warning → nit.
 
