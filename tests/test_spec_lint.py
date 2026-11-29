@@ -29,6 +29,25 @@ def test_round_and_reviewer_codes_are_provenance():
         assert "раунд" in hits[0].message
 
 
+def test_medical_codes_with_digits_stay_silent():
+    source = "\n".join((
+        "Критерии отбора по ICD-10 и DSM-5.",
+        "Когорта наблюдения COVID-19 описана в методах.",
+        "Диагноз SARS-CoV-2 подтверждён ПЦР.",
+    ))
+    assert [f for f in lint_spec(source) if f.id == "spec-provenance"] == []
+
+
+def test_temporal_comparison_with_date_stays_silent():
+    source = "\n".join((
+        "Не описывать наблюдения раньше 2019 года.",
+        "Случаи раньше 01.03.2020 исключены из выборки.",
+        "Когорта раньше мая не описывается.",
+        "Период прежде 12 месяцев наблюдения не печатается.",
+    ))
+    assert [f for f in lint_spec(source) if f.id == "spec-removed"] == []
+
+
 def test_decision_words_are_provenance():
     source = "\n".join((
         "Владелец выбрал формулировку.",
