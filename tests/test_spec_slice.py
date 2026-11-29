@@ -143,8 +143,10 @@ def test_cli_slice_stdout_stderr_and_exit(tmp_path, capsys):
     assert main([str(p), "--section", "Методы"]) == 0
     cap = capsys.readouterr()
     assert "<!-- раздел задачи -->" in cap.out
-    expected = len("\n".join(SPEC.splitlines()[14:20]).encode("utf-8"))
-    assert cap.err == f"spec_slice: раздел «Методы» — {expected} B\n"
+    # N in stderr is the byte size of the whole assembled slice (stdout), not of the bare section
+    assert cap.err == f"spec_slice: раздел «Методы» — {len(cap.out.encode('utf-8'))} B\n"
+    section_only = len("\n".join(SPEC.splitlines()[14:20]).encode("utf-8"))
+    assert len(cap.out.encode("utf-8")) > section_only
 
 
 def test_cli_outline(tmp_path, capsys):

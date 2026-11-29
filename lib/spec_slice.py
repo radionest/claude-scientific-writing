@@ -11,7 +11,8 @@ the writer. Every part keeps its label comment, so the writer sees what each blo
     python3 -m lib.spec_slice <spec.md> (--section <substring> | --outline)
 
 `--outline` prints `<level> <title> — N B` per heading; `--section` prints the slice on
-stdout and `раздел «…» — N B` on stderr. Exit 0 on success, 2 on a missing file, a usage
+stdout and `раздел «…» — N B` on stderr — N is the byte size of the assembled slice.
+Exit 0 on success, 2 on a missing file, a usage
 error, or a section substring that matches not exactly one heading (candidates on stderr).
 """
 from __future__ import annotations
@@ -182,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     sliced = slice_spec(source, args.section)
     sys.stdout.write(sliced if sliced is not None else "")
-    size = next(s for _lvl, title, s in outline(source) if title == matches[0].title)
+    size = len(sliced.encode("utf-8")) if sliced is not None else 0
     print(f"spec_slice: раздел «{matches[0].title}» — {size} B", file=sys.stderr)
     return 0
 

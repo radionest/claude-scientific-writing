@@ -335,7 +335,9 @@ level ≤ its own) + the same-level neighbours as heading + first paragraph — 
 labelled with its marker comment (`<!-- преамбула -->`, `<!-- глобальный раздел -->`,
 `<!-- сосед сверху: только для моста -->`, `<!-- сосед снизу: только для моста -->`,
 `<!-- раздел задачи -->`). CLI `python3 -m lib.spec_slice <spec.md> (--section
-<substring> | --outline)`; exit 2 on a missing file, no/both options, a not-found or
+<substring> | --outline)`; the stderr line of `--section` — `раздел «…» — N B` —
+reports the byte size of the assembled slice (the whole stdout), not of the bare
+section. Exit 2 on a missing file, no/both options, a not-found or
 ambiguous section. Pinned by `tests/test_spec_lint.py` and `tests/test_spec_slice.py`.
 
 ## The linter (`lib/lint_prose.py`)
