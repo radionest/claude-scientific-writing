@@ -257,6 +257,9 @@ the consequence to supply instead of banning the pattern. The function judgment 
 the specificity rule — the number is never invented — and anti-overcompensation) lives in
 `skills/writing-russian-academic-prose/references/rhetoric.md`; novelty claims pay their
 nearest precedent via `skills/reader-first-academic-prose/references/claims-and-caveats.md`.
+Two members added 2026-11-28 reach into the argument layer: `rhetoric-vague-contrast`
+(«иначе» without the named habitual route) and `rhetoric-empty-negation` (a statement
+about an analysis not done — the news test), both info.
 
 ## Project pack (`<git-root>/.claude/scientific-writing/house.json`, added 2026-11-25)
 

@@ -365,6 +365,16 @@
       "id": "doc-list-marker-consistency",
       "severity": "warn",
       "rationale": "единый маркер на уровень списка; разные уровни и разные семьи (маркер/номер) легитимно различаются"
+    },
+    {
+      "id": "rhetoric-vague-contrast",
+      "severity": "info",
+      "rationale": "«иначе» без названного привычного маршрута — размытый контраст; правка суждением (reader-first, claims-and-caveats.md)"
+    },
+    {
+      "id": "rhetoric-empty-negation",
+      "severity": "info",
+      "rationale": "отрицательное утверждение о несделанном анализе — не-событие; тест новизны (reader-first, relevance.md)"
     }
   ],
   "documents": {
