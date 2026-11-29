@@ -58,7 +58,7 @@ allowed-tools: Bash, Read, Write, AskUserQuestion
    units: <единицы — в шапках колонок; пробел перед %>
    list-markers: <единый маркер на уровень>
    headings: <нумерация/регистр заголовков>
-   links: <@tbl-*/@fig-* + «табл. N» на рендере>
+   links: <@tbl-*/@fig-* + «табл. N» на рендере> <!-- lint-ok: spec-pipeline -->
    house-style: <не менее трёх образцов формулировок автора/площадки>
    ## Канонические термины        # только этого документа; общие для проекта — в house.json
    - <concept>: <canonical term>  (запрещённые синонимы: …)
