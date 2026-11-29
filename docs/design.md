@@ -257,6 +257,24 @@ the consequence to supply instead of banning the pattern. The function judgment 
 the specificity rule — the number is never invented — and anti-overcompensation) lives in
 `skills/writing-russian-academic-prose/references/rhetoric.md`; novelty claims pay their
 nearest precedent via `skills/reader-first-academic-prose/references/claims-and-caveats.md`.
+Two members added 2026-11-28 reach into the argument layer: `rhetoric-vague-contrast`
+(«иначе» without the named habitual route) and `rhetoric-empty-negation` (a statement
+about an analysis not done — the news test), both info.
+
+## Document spec layers (added 2026-11-28)
+
+The spec is split by consumer. `<doc>.spec.md` is the writer's brief — the current state: purpose,
+principles, per-section reader question, paragraph plan, number sources, «Не описывать», the
+journal block, the passport, document-only terms and the protected wordings. `<doc>.decisions.md`
+is the register of the owner's text decisions — one line each:
+`D-<n> · <active | superseded by D-<m>> · <section> · <decision> · <criterion> · <source>` —
+append-only, read by the review synthesis (a finding contradicting an `active` decision closes as
+`declined-by-owner-decision` with its id) and by `/text-edit`; never handed to the writer.
+`<doc>.pipeline.md` (computed documents) holds guards and chunk contracts — never a writer input.
+An edit replaces brief text in place; history goes to the register; a decision that is an
+instance of a class goes into the brief as one line. Consumers accept both sources: the register,
+else the spec's «Зафиксированные решения» section. Review rounds are classed first
+(`skills/writing-scientific-documents/references/review-round.md`): the class routes the fix.
 
 ## Document spec layers (added 2026-11-28)
 
