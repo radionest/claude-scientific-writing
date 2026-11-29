@@ -1,0 +1,191 @@
+"""Slice the writer's brief: one task section with its bridges, not the whole spec.
+
+The writer reads only the task's section and its neighbours (agents/scientific-writer.md,
+«Вход») — the dispatcher cuts that slice with this module. A section is the extent from
+its heading to the next heading of level <= its own; neighbours contribute their heading
+and the first paragraph only (bridges, not full text). The preamble is everything before
+`## Разделы` (else before the first `## `) and travels whole; the other level-2 sections
+travel whole, except «Разделы» itself and the pipeline-named ones — mechanics never reach
+the writer. Every part keeps its label comment, so the writer sees what each block is.
+
+    python3 -m lib.spec_slice <spec.md> (--section <substring> | --outline)
+
+`--outline` prints `<level> <title> — N B` per heading; `--section` prints the slice on
+stdout and `раздел «…» — N B` on stderr. Exit 0 on success, 2 on a missing file, a usage
+error, or a section substring that matches not exactly one heading (candidates on stderr).
+"""
+from __future__ import annotations
+import argparse, re, sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Sequence
+
+from lib.qmd_prose import _FENCE_RE, _HEADING_RE
+
+
+@dataclass(frozen=True)
+class Heading:
+    lineno: int  # 1-based
+    level: int
+    title: str
+
+
+# Level-2 sections whose name speaks pipeline mechanics stay out of every slice: the
+# writer gets brief text, not the computed-document machinery (docs/design.md, «Spec
+# layers»: the pipeline file is never a writer input).
+_PIPELINE_SECTION = re.compile(r"конвейер|гвард|pipeline|пайплайн", re.IGNORECASE)
+_SECTIONS_TITLE = "Разделы"
+
+_PREAMBLE_MARK = "<!-- преамбула -->"
+_GLOBAL_MARK = "<!-- глобальный раздел -->"
+_ABOVE_MARK = "<!-- сосед сверху: только для моста -->"
+_BELOW_MARK = "<!-- сосед снизу: только для моста -->"
+_TASK_MARK = "<!-- раздел задачи -->"
+
+
+def _headings(source: str) -> list[Heading]:
+    out: list[Heading] = []
+    in_fence = False
+    for lineno, raw in enumerate(source.splitlines(), 1):
+        if _FENCE_RE.match(raw):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = _HEADING_RE.match(raw)
+        if m:
+            out.append(Heading(lineno, len(m.group(1)), m.group(2).strip()))
+    return out
+
+
+def _extent(hs: list[Heading], i: int, n_lines: int) -> tuple[int, int]:
+    """1-based inclusive bounds: the heading through the line before the next heading of
+    level <= its own; the last section runs to the end of the file."""
+    for h in hs[i + 1:]:
+        if h.level <= hs[i].level:
+            return hs[i].lineno, h.lineno - 1
+    return hs[i].lineno, n_lines
+
+
+def _bytes(lines: list[str], start: int, end: int) -> int:
+    return len("\n".join(lines[start - 1:end]).encode("utf-8"))
+
+
+def outline(source: str) -> Sequence[tuple[int, str, int]]:
+    lines = source.splitlines()
+    hs = _headings(source)
+    return [(h.level, h.title, _bytes(lines, *_extent(hs, i, len(lines))))
+            for i, h in enumerate(hs)]
+
+
+def _match_headings(hs: list[Heading], section: str) -> list[Heading]:
+    needle = section.lower()
+    return [h for h in hs if needle in h.title.lower()]
+
+
+def candidates(source: str, section: str) -> Sequence[str]:
+    return [h.title for h in _match_headings(_headings(source), section)]
+
+
+def _first_paragraph_end(lines: list[str], start: int, end: int) -> int:
+    """Last line of the first paragraph after the heading — the heading itself when the
+    section opens with another heading or a blank run to its end."""
+    last = start
+    for ln in range(start + 1, end + 1):
+        text = lines[ln - 1]
+        if not text.strip():
+            if last > start:
+                break
+            continue
+        if _HEADING_RE.match(text):
+            break
+        last = ln
+    return last
+
+
+def slice_spec(source: str, section: str) -> str | None:
+    hs = _headings(source)
+    matches = _match_headings(hs, section)
+    if len(matches) != 1:
+        return None
+    lines = source.splitlines()
+    n = len(lines)
+    task_i = hs.index(matches[0])
+    task = hs[task_i]
+    same = [k for k, h in enumerate(hs) if h.level == task.level]
+    pos = same.index(task_i)
+    above_k = same[pos - 1] if pos > 0 else None
+    below_k = same[pos + 1] if pos + 1 < len(same) else None
+    task_start, task_end = _extent(hs, task_i, n)
+
+    razdel = next((h for h in hs if h.level == 2 and h.title == _SECTIONS_TITLE), None)
+    first2 = next((h for h in hs if h.level == 2), None)
+    preamble_end = (razdel.lineno if razdel is not None
+                    else first2.lineno if first2 is not None else n + 1) - 1
+    named = {task.lineno,
+             hs[above_k].lineno if above_k is not None else None,
+             hs[below_k].lineno if below_k is not None else None}
+    globals_: list[tuple[int, int]] = []
+    for k, h in enumerate(hs):
+        if h.level != 2 or h.title == _SECTIONS_TITLE or h.lineno in named:
+            continue
+        if h.lineno <= preamble_end or _PIPELINE_SECTION.search(h.title):
+            continue  # already inside the preamble, or pipeline mechanics
+        globals_.append(_extent(hs, k, n))
+
+    parts: list[str] = []
+
+    def emit(mark: str, start: int, end: int) -> None:
+        text = "\n".join(lines[start - 1:end]).strip("\n")
+        if text:
+            parts.append(f"{mark}\n{text}")
+
+    emit(_PREAMBLE_MARK, 1, preamble_end)
+    for s, e in globals_:
+        emit(_GLOBAL_MARK, s, e)
+    if above_k is not None:
+        s, e = _extent(hs, above_k, n)
+        emit(_ABOVE_MARK, hs[above_k].lineno, _first_paragraph_end(lines, s, e))
+    emit(_TASK_MARK, task_start, task_end)
+    if below_k is not None:
+        s, e = _extent(hs, below_k, n)
+        emit(_BELOW_MARK, hs[below_k].lineno, _first_paragraph_end(lines, s, e))
+    return "\n\n".join(parts) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description="Slice the writer's brief: one section with its bridges")
+    ap.add_argument("spec", help="<doc>.spec.md")
+    group = ap.add_mutually_exclusive_group(required=True)
+    group.add_argument("--section", help="case-insensitive substring of the section heading")
+    group.add_argument("--outline", action="store_true",
+                       help="print every heading with its section size")
+    args = ap.parse_args(argv)
+    try:
+        source = Path(args.spec).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"spec_slice: {args.spec}: вход не читается — {e}", file=sys.stderr)
+        return 2
+    if args.outline:
+        for level, title, size in outline(source):
+            print(f"{level} {title} — {size} B")
+        return 0
+    matches = _match_headings(_headings(source), args.section)
+    if len(matches) != 1:
+        cands = [h.title for h in matches]
+        if cands:
+            print(f"spec_slice: «{args.section}» — не ровно один заголовок, кандидаты: "
+                  + " | ".join(cands), file=sys.stderr)
+        else:
+            print(f"spec_slice: «{args.section}» — не найден", file=sys.stderr)
+        return 2
+    sliced = slice_spec(source, args.section)
+    sys.stdout.write(sliced if sliced is not None else "")
+    size = next(s for _lvl, title, s in outline(source) if title == matches[0].title)
+    print(f"spec_slice: раздел «{matches[0].title}» — {size} B", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
