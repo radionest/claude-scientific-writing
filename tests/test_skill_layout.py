@@ -22,7 +22,7 @@ REFERENCES = {
         "repeat-types.md", "information-placement.md", "examples.md",
     ],
     "reader-first-academic-prose": [
-        "paragraphs.md", "claims-and-caveats.md", "cold-read.md",
+        "paragraphs.md", "claims-and-caveats.md", "cold-read.md", "relevance.md",
     ],
 }
 
