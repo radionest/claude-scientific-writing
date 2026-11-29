@@ -218,6 +218,17 @@ def test_preamble_section_slice_is_not_duplicated():
     assert "- Различие значимо." in sliced               # neighbour = first peer outside
 
 
+def test_registry_files_are_not_sliced(tmp_path, capsys):
+    for name in ("doc.decisions.md", "doc.pipeline.md"):
+        p = tmp_path / name
+        p.write_text("## Задача\nТело задачи.\n", encoding="utf-8")
+        assert main([str(p), "--section", "Задача"]) == 2
+        assert "реестр/конвейер: срез не выполняется" in capsys.readouterr().err
+    p = tmp_path / "doc.spec.md"
+    p.write_text("## Задача\nТело задачи.\n", encoding="utf-8")
+    assert main([str(p), "--section", "Задача"]) == 0  # a regular spec is not affected
+
+
 def test_cli_slice_stdout_stderr_and_exit(tmp_path, capsys):
     p = _write(tmp_path)
     assert main([str(p), "--section", "Методы"]) == 0

@@ -14,7 +14,8 @@ the writer. Every part keeps its label comment, so the writer sees what each blo
 
 `--outline` prints `<level> <title> — N B` per heading; `--section` prints the slice on
 stdout and `раздел «…» — N B` on stderr — N is the byte size of the assembled slice.
-Exit 0 on success, 2 on a missing file, a usage
+`*.decisions.md`/`*.pipeline.md` are not sliced (exit 2, a stderr note in the spec_lint
+style). Exit 0 on success, 2 on a missing file, a usage
 error, or a section substring that matches not exactly one heading (candidates on stderr).
 """
 from __future__ import annotations
@@ -41,6 +42,9 @@ _PIPELINE_SECTION = re.compile(r"конвейер|гвард|pipeline|пайпл
 # column 0, an item's own continuation lines are indented and do not match.
 _LIST_ITEM = re.compile(r"^(?:- |\d+[.)] )")
 _SECTIONS_TITLE = "Разделы"
+# The register and the pipeline file are not briefs — there is nothing to slice
+# (the spec_lint convention: they get a stderr note and exit 2 here).
+_REGISTRY_SUFFIXES = (".decisions.md", ".pipeline.md")
 
 _PREAMBLE_MARK = "<!-- преамбула -->"
 _GLOBAL_MARK = "<!-- глобальный раздел -->"
@@ -182,6 +186,10 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--outline", action="store_true",
                        help="print every heading with its section size")
     args = ap.parse_args(argv)
+    if args.spec.endswith(_REGISTRY_SUFFIXES):
+        print(f"spec_slice: {args.spec}: реестр/конвейер: срез не выполняется",
+              file=sys.stderr)
+        return 2
     try:
         source = Path(args.spec).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
