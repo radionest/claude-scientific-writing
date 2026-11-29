@@ -29,6 +29,38 @@ def test_round_and_reviewer_codes_are_provenance():
         assert "раунд" in hits[0].message
 
 
+def test_medical_codes_with_digits_stay_silent():
+    source = "\n".join((
+        "Критерии отбора по ICD-10 и DSM-5.",
+        "Когорта наблюдения COVID-19 описана в методах.",
+        "Диагноз SARS-CoV-2 подтверждён ПЦР.",
+    ))
+    assert lint_spec(source) == []
+
+
+def test_temporal_comparison_with_date_stays_silent():
+    source = "\n".join((
+        "Не описывать наблюдения раньше 2019 года.",
+        "Случаи раньше 01.03.2020 исключены из выборки.",
+        "Когорта раньше мая не описывается.",
+        "Период прежде 12 месяцев наблюдения не печатается.",
+        "Правки раньше, чем 2019 года, не описываются.",
+        "Показатель раньше, чем через 12 месяцев, не моделировался.",
+        "Считай признак прежде чем печатать таблицу.",
+        "Наблюдения раньше весны не описываются.",
+        "Срезы раньше осени не выгружаются.",
+        "Когорта раньше зимы не печатается.",
+        "Данные раньше лета не моделировались.",
+    ))
+    assert lint_spec(source) == []
+
+
+def test_capitalized_past_state_verb_is_removed():
+    for line in ("Раньше перечислялись исходы.", "Изъято из раздела.", "Снят с публикации."):
+        hits = _hits(line, "spec-removed")
+        assert len(hits) == 1 and hits[0].severity == "warn", line
+
+
 def test_decision_words_are_provenance():
     source = "\n".join((
         "Владелец выбрал формулировку.",
