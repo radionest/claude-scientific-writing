@@ -33,7 +33,7 @@ allowed-tools: Bash, Read, Write, AskUserQuestion
    # Spec: <doc>
 
    genre: report|article|educational
-   Решения: <doc>.decisions.md · Конвейер: <doc>.pipeline.md (для вычисляемых документов)
+   Решения: <doc>.decisions.md · Конвейер: <doc>.pipeline.md (для вычисляемых документов) <!-- lint-ok: spec-pipeline -->
 
    ## Принципы работы
    - <читатель: что знает, что для него новость>
@@ -58,7 +58,7 @@ allowed-tools: Bash, Read, Write, AskUserQuestion
    units: <единицы — в шапках колонок; пробел перед %>
    list-markers: <единый маркер на уровень>
    headings: <нумерация/регистр заголовков>
-   links: <@tbl-*/@fig-* + «табл. N» на рендере>
+   links: <@tbl-*/@fig-* + «табл. N» на рендере> <!-- lint-ok: spec-pipeline -->
    house-style: <не менее трёх образцов формулировок автора/площадки>
    ## Канонические термины        # только этого документа; общие для проекта — в house.json
    - <concept>: <canonical term>  (запрещённые синонимы: …)
@@ -118,3 +118,4 @@ allowed-tools: Bash, Read, Write, AskUserQuestion
    построчно в `<doc>.frozen.txt` рядом со spec (одна формулировка = строка; передавай
    в `lib.revision_guard --frozen`). Машиночитаемых данных в нём нет — только строки.
 7. Сообщи пути трёх файлов и напомни: спека — действующее состояние; дальше — стадия write (агент `scientific-writing:scientific-writer`).
+8. **Проверь спеку.** `PYTHONPATH=${CLAUDE_PLUGIN_ROOT} python3 -m lib.spec_lint "<doc>.spec.md"` — exit 1 значит, что в задании осталась история: перенеси в реестр.

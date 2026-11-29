@@ -276,6 +276,21 @@ instance of a class goes into the brief as one line. Consumers accept both sourc
 else the spec's «Зафиксированные решения» section. Review rounds are classed first
 (`skills/writing-scientific-documents/references/review-round.md`): the class routes the fix.
 
+## Document spec layers (added 2026-11-28)
+
+The spec is split by consumer. `<doc>.spec.md` is the writer's brief — the current state: purpose,
+principles, per-section reader question, paragraph plan, number sources, «Не описывать», the
+journal block, the passport, document-only terms and the protected wordings. `<doc>.decisions.md`
+is the register of the owner's text decisions — one line each:
+`D-<n> · <active | superseded by D-<m>> · <section> · <decision> · <criterion> · <source>` —
+append-only, read by the review synthesis (a finding contradicting an `active` decision closes as
+`declined-by-owner-decision` with its id) and by `/text-edit`; never handed to the writer.
+`<doc>.pipeline.md` (computed documents) holds guards and chunk contracts — never a writer input.
+An edit replaces brief text in place; history goes to the register; a decision that is an
+instance of a class goes into the brief as one line. Consumers accept both sources: the register,
+else the spec's «Зафиксированные решения» section. Review rounds are classed first
+(`skills/writing-scientific-documents/references/review-round.md`): the class routes the fix.
+
 ## Project pack (`<git-root>/.claude/scientific-writing/house.json`, added 2026-11-25)
 
 Next to the overlay `dictionary.json` lives the pack — what every document of a repo
@@ -309,6 +324,43 @@ reviewer; wiring the dispatcher is the next step of the stack
 `--local-dictionary` / `--no-local` contour for it). `init-doc-spec` (steps 4–6)
 prefills terms, abbreviations and the passport from the pack. Pinned by
 `tests/test_house.py`.
+
+## Spec lint and slice (added 2026-11-28)
+
+Two tools around the brief itself. `lib/spec_lint.py` keeps `<doc>.spec.md` a
+current-state document: `lint_spec(source, *, max_bytes=60_000) -> Sequence[Finding]`
+(reuses `lib.lint_prose.Finding`) flags `spec-provenance`/`spec-removed` (warn — edit
+dates, issue numbers, round/reviewer codes, «who decided»; removal and past-state verbs)
+and `spec-pipeline`/`spec-size` (info — chunk/guard/render mechanics; one line-1 finding
+when the file exceeds `max_bytes`, `matched` = the byte size). Raw lines outside fenced
+chunks are scanned — inline code is *not* stripped, a `` `{python}` `` mention in the
+brief is drift; `<!-- lint-ok: <id>[, <id>] -->` suppresses only its own ids on its own
+line. CLI `python3 -m lib.spec_lint <spec.md> [--json] [--max-bytes N]`: stdout = the
+findings (flat JSON array or the lint_prose line format), stderr = the per-rule summary;
+exit 1 on any warn, 2 on a missing file or usage. `*.decisions.md`/`*.pipeline.md` are
+not linted — the register and the pipeline file are the designated homes of history and
+mechanics. `init-doc-spec` (step 8) and the fix stage run the guard after editing a
+spec; `/text-review` runs it as step 1.5 — advisory, one line in the report.
+
+`lib/spec_slice.py` hands the writer one section instead of the file:
+`outline(source) -> Sequence[tuple[int, str, int]]` (level, title, section bytes),
+`slice_spec(source, section) -> str | None` — None when the case-insensitive substring
+is not in exactly one heading (`candidates(source, section)` lists them). The slice =
+the preamble (everything before `## Разделы`, else before the first `## `) + the level-2
+sections after it except «Разделы» and pipeline-named ones
+(`конвейер|гвард|pipeline|пайплайн`) + the task section (through the next heading of
+level ≤ its own; a task inside the preamble is not repeated — the preamble already
+carries it) + the same-level neighbours as heading + first paragraph (neighbours are
+only same-level headings outside the preamble; the paragraph also stops at a new
+top-level list item — a dense-list section does not become the
+bridge) — each part
+labelled with its marker comment (`<!-- преамбула -->`, `<!-- глобальный раздел -->`,
+`<!-- сосед сверху: только для моста -->`, `<!-- сосед снизу: только для моста -->`,
+`<!-- раздел задачи -->`). CLI `python3 -m lib.spec_slice <spec.md> (--section
+<substring> | --outline)`; the stderr line of `--section` — `раздел «…» — N B` —
+reports the byte size of the assembled slice (the whole stdout), not of the bare
+section. Exit 2 on a missing file, no/both options, a not-found or
+ambiguous section. Pinned by `tests/test_spec_lint.py` and `tests/test_spec_slice.py`.
 
 ## The linter (`lib/lint_prose.py`)
 
