@@ -138,6 +138,60 @@ def test_spec_without_razdeli_uses_first_level_two_heading():
     assert "<!-- сосед снизу: только для моста -->" not in sliced
 
 
+def test_neighbour_dense_list_stops_at_new_top_level_item():
+    src = "\n".join((
+        "# Spec: Плотные списки",
+        "",
+        "## Принципы работы",
+        "Кратко.",
+        "",
+        "## Разделы",
+        "### Подготовка",
+        "Вопрос: как готовились.",
+        "",
+        "#### МКА",
+        "",
+        "- Первый пункт с переносом",
+        "  продолжение первого пункта.",
+        "- Источники: второй пункт.",
+        "- Третий пункт.",
+        "",
+        "#### Ограничения",
+        "Один абзац ограничений.",
+    ))
+    sliced = slice_spec(src, "Ограничения")
+    assert sliced is not None
+    assert "<!-- сосед сверху: только для моста -->\n#### МКА" in sliced
+    assert "Первый пункт с переносом" in sliced      # the first item is the bridge
+    assert "продолжение первого пункта." in sliced   # its indented continuation stays
+    assert "Источники" not in sliced                 # a new top-level item ends it
+    assert "Третий пункт" not in sliced
+
+
+def test_neighbour_dense_numbered_list_stops_at_next_item():
+    src = "\n".join((
+        "# Spec: Нумерованный",
+        "",
+        "## Разделы",
+        "### Фон",
+        "Вопрос: что известно.",
+        "",
+        "#### Итоги",
+        "",
+        "1. Первый пункт нумерованного списка",
+        "   продолжение первого пункта.",
+        "2. Второй пункт.",
+        "",
+        "#### Выводы",
+        "Тело выводов.",
+    ))
+    sliced = slice_spec(src, "Выводы")
+    assert sliced is not None
+    assert "1. Первый пункт нумерованного списка" in sliced
+    assert "продолжение первого пункта." in sliced
+    assert "2. Второй пункт." not in sliced
+
+
 def test_cli_slice_stdout_stderr_and_exit(tmp_path, capsys):
     p = _write(tmp_path)
     assert main([str(p), "--section", "Методы"]) == 0

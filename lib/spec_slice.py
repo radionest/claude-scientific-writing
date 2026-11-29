@@ -3,7 +3,9 @@
 The writer reads only the task's section and its neighbours (agents/scientific-writer.md,
 «Вход») — the dispatcher cuts that slice with this module. A section is the extent from
 its heading to the next heading of level <= its own; neighbours contribute their heading
-and the first paragraph only (bridges, not full text). The preamble is everything before
+and the first paragraph only (bridges, not full text) — the paragraph also stops at a new
+top-level list item, so a dense-list section does not become the bridge. The preamble is
+everything before
 `## Разделы` (else before the first `## `) and travels whole; the other level-2 sections
 travel whole, except «Разделы» itself and the pipeline-named ones — mechanics never reach
 the writer. Every part keeps its label comment, so the writer sees what each block is.
@@ -35,6 +37,9 @@ class Heading:
 # writer gets brief text, not the computed-document machinery (docs/design.md, «Spec
 # layers»: the pipeline file is never a writer input).
 _PIPELINE_SECTION = re.compile(r"конвейер|гвард|pipeline|пайплайн", re.IGNORECASE)
+# A new top-level list item ends the neighbour's first paragraph: item lines sit at
+# column 0, an item's own continuation lines are indented and do not match.
+_LIST_ITEM = re.compile(r"^(?:- |\d+[.)] )")
 _SECTIONS_TITLE = "Разделы"
 
 _PREAMBLE_MARK = "<!-- преамбула -->"
@@ -90,7 +95,9 @@ def candidates(source: str, section: str) -> Sequence[str]:
 
 def _first_paragraph_end(lines: list[str], start: int, end: int) -> int:
     """Last line of the first paragraph after the heading — the heading itself when the
-    section opens with another heading or a blank run to its end."""
+    section opens with another heading or a blank run to its end. The paragraph stops at
+    the first blank line, the next heading, or a new top-level list item: article specs
+    are dense lists almost everywhere, and the neighbour is a bridge, not the section."""
     last = start
     for ln in range(start + 1, end + 1):
         text = lines[ln - 1]
@@ -99,6 +106,8 @@ def _first_paragraph_end(lines: list[str], start: int, end: int) -> int:
                 break
             continue
         if _HEADING_RE.match(text):
+            break
+        if last > start and _LIST_ITEM.match(text):
             break
         last = ln
     return last
