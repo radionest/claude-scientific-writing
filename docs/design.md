@@ -331,8 +331,10 @@ is not in exactly one heading (`candidates(source, section)` lists them). The sl
 the preamble (everything before `## Разделы`, else before the first `## `) + the level-2
 sections after it except «Разделы» and pipeline-named ones
 (`конвейер|гвард|pipeline|пайплайн`) + the task section (through the next heading of
-level ≤ its own) + the same-level neighbours as heading + first paragraph (the paragraph
-also stops at a new top-level list item — a dense-list section does not become the
+level ≤ its own; a task inside the preamble is not repeated — the preamble already
+carries it) + the same-level neighbours as heading + first paragraph (neighbours are
+only same-level headings outside the preamble; the paragraph also stops at a new
+top-level list item — a dense-list section does not become the
 bridge) — each part
 labelled with its marker comment (`<!-- преамбула -->`, `<!-- глобальный раздел -->`,
 `<!-- сосед сверху: только для моста -->`, `<!-- сосед снизу: только для моста -->`,

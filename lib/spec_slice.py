@@ -122,16 +122,25 @@ def slice_spec(source: str, section: str) -> str | None:
     n = len(lines)
     task_i = hs.index(matches[0])
     task = hs[task_i]
-    same = [k for k, h in enumerate(hs) if h.level == task.level]
-    pos = same.index(task_i)
-    above_k = same[pos - 1] if pos > 0 else None
-    below_k = same[pos + 1] if pos + 1 < len(same) else None
     task_start, task_end = _extent(hs, task_i, n)
 
     razdel = next((h for h in hs if h.level == 2 and h.title == _SECTIONS_TITLE), None)
     first2 = next((h for h in hs if h.level == 2), None)
     preamble_end = (razdel.lineno if razdel is not None
                     else first2.lineno if first2 is not None else n + 1) - 1
+    # Neighbours live outside the preamble: «Разделы», preamble-internal and
+    # pipeline-named headings never travel, and a task inside the preamble is not
+    # repeated as a task part — the preamble already carries it whole.
+    same = [k for k, h in enumerate(hs)
+            if h.level == task.level and h.title != _SECTIONS_TITLE
+            and h.lineno > preamble_end and not _PIPELINE_SECTION.search(h.title)]
+    if task_i in same:
+        pos = same.index(task_i)
+        above_k = same[pos - 1] if pos > 0 else None
+        below_k = same[pos + 1] if pos + 1 < len(same) else None
+    else:
+        above_k = None  # the task rides in the preamble: its peers start after it
+        below_k = same[0] if same else None
     named = {task.lineno,
              hs[above_k].lineno if above_k is not None else None,
              hs[below_k].lineno if below_k is not None else None}
@@ -156,7 +165,8 @@ def slice_spec(source: str, section: str) -> str | None:
     if above_k is not None:
         s, e = _extent(hs, above_k, n)
         emit(_ABOVE_MARK, hs[above_k].lineno, _first_paragraph_end(lines, s, e))
-    emit(_TASK_MARK, task_start, task_end)
+    if task.lineno > preamble_end:
+        emit(_TASK_MARK, task_start, task_end)
     if below_k is not None:
         s, e = _extent(hs, below_k, n)
         emit(_BELOW_MARK, hs[below_k].lineno, _first_paragraph_end(lines, s, e))

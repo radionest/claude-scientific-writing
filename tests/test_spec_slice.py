@@ -192,6 +192,32 @@ def test_neighbour_dense_numbered_list_stops_at_next_item():
     assert "2. Второй пункт." not in sliced
 
 
+def test_preamble_section_slice_is_not_duplicated():
+    src = "\n".join((
+        "# Spec: Шаблон",
+        "",
+        "## Принципы работы",
+        "Читатель знает стандарт; новость — различие групп.",
+        "",
+        "## Разделы",
+        "### Методы",
+        "Вопрос: как исследовали.",
+        "",
+        "## Конвейер выгрузки",
+        "guard: not_built",
+        "",
+        "## Защищённые формулировки",
+        "- Различие значимо.",
+    ))
+    sliced = slice_spec(src, "Принципы работы")
+    assert sliced is not None
+    assert sliced.count("Читатель знает стандарт") == 1  # preamble carries it, no task part
+    assert "<!-- раздел задачи -->" not in sliced
+    assert "## Разделы" not in sliced
+    assert "guard: not_built" not in sliced              # pipeline section never travels
+    assert "- Различие значимо." in sliced               # neighbour = first peer outside
+
+
 def test_cli_slice_stdout_stderr_and_exit(tmp_path, capsys):
     p = _write(tmp_path)
     assert main([str(p), "--section", "Методы"]) == 0
