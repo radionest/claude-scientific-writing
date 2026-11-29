@@ -35,7 +35,7 @@ def test_medical_codes_with_digits_stay_silent():
         "Когорта наблюдения COVID-19 описана в методах.",
         "Диагноз SARS-CoV-2 подтверждён ПЦР.",
     ))
-    assert [f for f in lint_spec(source) if f.id == "spec-provenance"] == []
+    assert lint_spec(source) == []
 
 
 def test_temporal_comparison_with_date_stays_silent():
@@ -47,8 +47,18 @@ def test_temporal_comparison_with_date_stays_silent():
         "Правки раньше, чем 2019 года, не описываются.",
         "Показатель раньше, чем через 12 месяцев, не моделировался.",
         "Считай признак прежде чем печатать таблицу.",
+        "Наблюдения раньше весны не описываются.",
+        "Срезы раньше осени не выгружаются.",
+        "Когорта раньше зимы не печатается.",
+        "Данные раньше лета не моделировались.",
     ))
-    assert [f for f in lint_spec(source) if f.id == "spec-removed"] == []
+    assert lint_spec(source) == []
+
+
+def test_capitalized_past_state_verb_is_removed():
+    for line in ("Раньше перечислялись исходы.", "Изъято из раздела.", "Снят с публикации."):
+        hits = _hits(line, "spec-removed")
+        assert len(hits) == 1 and hits[0].severity == "warn", line
 
 
 def test_decision_words_are_provenance():
