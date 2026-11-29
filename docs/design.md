@@ -307,6 +307,37 @@ reviewer; wiring the dispatcher is the next step of the stack
 prefills terms, abbreviations and the passport from the pack. Pinned by
 `tests/test_house.py`.
 
+## Spec lint and slice (added 2026-11-28)
+
+Two tools around the brief itself. `lib/spec_lint.py` keeps `<doc>.spec.md` a
+current-state document: `lint_spec(source, *, max_bytes=60_000) -> Sequence[Finding]`
+(reuses `lib.lint_prose.Finding`) flags `spec-provenance`/`spec-removed` (warn — edit
+dates, issue numbers, round/reviewer codes, «who decided»; removal and past-state verbs)
+and `spec-pipeline`/`spec-size` (info — chunk/guard/render mechanics; one line-1 finding
+when the file exceeds `max_bytes`, `matched` = the byte size). Raw lines outside fenced
+chunks are scanned — inline code is *not* stripped, a `` `{python}` `` mention in the
+brief is drift; `<!-- lint-ok: <id>[, <id>] -->` suppresses only its own ids on its own
+line. CLI `python3 -m lib.spec_lint <spec.md> [--json] [--max-bytes N]`: stdout = the
+findings (flat JSON array or the lint_prose line format), stderr = the per-rule summary;
+exit 1 on any warn, 2 on a missing file or usage. `*.decisions.md`/`*.pipeline.md` are
+not linted — the register and the pipeline file are the designated homes of history and
+mechanics. `init-doc-spec` (step 8) and the fix stage run the guard after editing a
+spec; `/text-review` runs it as step 1.5 — advisory, one line in the report.
+
+`lib/spec_slice.py` hands the writer one section instead of the file:
+`outline(source) -> Sequence[tuple[int, str, int]]` (level, title, section bytes),
+`slice_spec(source, section) -> str | None` — None when the case-insensitive substring
+is not in exactly one heading (`candidates(source, section)` lists them). The slice =
+the preamble (everything before `## Разделы`, else before the first `## `) + the level-2
+sections after it except «Разделы» and pipeline-named ones
+(`конвейер|гвард|pipeline|пайплайн`) + the task section (through the next heading of
+level ≤ its own) + the same-level neighbours as heading + first paragraph — each part
+labelled with its marker comment (`<!-- преамбула -->`, `<!-- глобальный раздел -->`,
+`<!-- сосед сверху: только для моста -->`, `<!-- сосед снизу: только для моста -->`,
+`<!-- раздел задачи -->`). CLI `python3 -m lib.spec_slice <spec.md> (--section
+<substring> | --outline)`; exit 2 on a missing file, no/both options, a not-found or
+ambiguous section. Pinned by `tests/test_spec_lint.py` and `tests/test_spec_slice.py`.
+
 ## The linter (`lib/lint_prose.py`)
 
 | Aspect | Contract |

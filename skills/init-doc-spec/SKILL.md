@@ -118,3 +118,4 @@ allowed-tools: Bash, Read, Write, AskUserQuestion
    построчно в `<doc>.frozen.txt` рядом со spec (одна формулировка = строка; передавай
    в `lib.revision_guard --frozen`). Машиночитаемых данных в нём нет — только строки.
 7. Сообщи пути трёх файлов и напомни: спека — действующее состояние; дальше — стадия write (агент `scientific-writing:scientific-writer`).
+8. **Проверь спеку.** `PYTHONPATH=${CLAUDE_PLUGIN_ROOT} python3 -m lib.spec_lint "<doc>.spec.md"` — exit 1 значит, что в задании осталась история: перенеси в реестр.

@@ -26,6 +26,7 @@ repeats are caught before a PR, not in a later cleanup commit.
    wordings and the task's section with its neighbours; the decisions register is never a writer
    input. Obey the genre profile's style; every quantitative claim cited; never introduce a
    dictionary calque.
+   Slice for the writer: `python3 -m lib.spec_slice <doc>.spec.md --section "<section>"`.
    - **House samples.** If the project pack carries `house.samples`
      (`<git-root>/.claude/scientific-writing/house.json`), hand them to the writer as the
      owner-approved sound reference.
@@ -54,7 +55,8 @@ repeats are caught before a PR, not in a later cleanup commit.
    со ссылкой на строку реестра `<doc>.decisions.md`; если его нет — раздел «Зафиксированные решения» спеки) —
    закрытое решением владельца повторно не поднимается.
    **Never bake a calque silently — fix or leave `<!-- TODO ред: … -->`.** Re-run the
-   linter until the diff is clean.
+   linter until the diff is clean. After editing the spec, re-check the brief:
+   `python3 -m lib.spec_lint <doc>.spec.md`.
 
 ## Red flags — STOP
 - Drafting prose with no spec → run `/scientific-writing:init-doc-spec` first.

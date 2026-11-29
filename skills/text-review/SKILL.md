@@ -10,6 +10,7 @@ allowed-tools: Bash, Read, Task
 
 ## Шаги
 1. Определи целевой `.qmd` (`$Q`). Без него — спроси.
+1.5. **Спека.** Если рядом с `$Q` есть `<doc>.spec.md` — `PYTHONPATH=${CLAUDE_PLUGIN_ROOT} python3 -m lib.spec_lint "<doc>.spec.md"`; exit 1 не блокирует: строка в отчёте «спека несёт историю: N находок — решения в реестр».
 2. Линтер (файл идёт ПЕРВЫМ аргументом — у `--diff` опциональное значение, иначе путь будет принят за значение флага):
    - весь файл: `PYTHONPATH=${CLAUDE_PLUGIN_ROOT} python3 -m lib.lint_prose "$Q" --json`
    - только изменённое (по умолчанию, без `--whole-file`): `PYTHONPATH=${CLAUDE_PLUGIN_ROOT} python3 -m lib.lint_prose "$Q" --json --diff`
