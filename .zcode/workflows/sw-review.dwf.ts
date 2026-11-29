@@ -131,7 +131,8 @@ const runs: DimensionRun[] = await Promise.all(dispatched.map(async (d) => {
       "Ты — один ревьюер в ансамбле проверки русской научной прозы, измерение " + d.id +
       " (полоса " + d.tier + "). Твой контракт:\n" + (contracts[d.id] ?? "") +
       "\n\nПрочитай документ " + doc + " и его спецификацию " +
-      doc.replace(/\.qmd$/, ".spec.md") + "; решения — " + doc.replace(/\.qmd$/, ".decisions.md") + " (если существует), жанровый профиль из canon/profiles " +
+      doc.replace(/\.qmd$/, ".spec.md") + "; решения — реестр " + doc.replace(/\.qmd$/, ".decisions.md") +
+      " (если его нет — раздел «Зафиксированные решения» спеки), жанровый профиль из canon/profiles " +
       "и применяй только своё измерение. Никаких правок файлов. Верни строго JSON-список находок " +
       "[{file, line, dimension, severity, problem, fix}] — только находки, не переписывай документ.",
     model,
